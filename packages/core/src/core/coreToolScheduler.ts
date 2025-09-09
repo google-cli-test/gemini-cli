@@ -24,6 +24,7 @@ import {
   ReadFileTool,
   ToolErrorType,
   ToolCallEvent,
+  ShellTool,
   logToolOutputTruncated,
   ToolOutputTruncatedEvent,
 } from '../index.js';
@@ -983,7 +984,10 @@ export class CoreToolScheduler {
                 typeof content === 'string' ? content.length : undefined;
               if (
                 typeof content === 'string' &&
-                this.config.getTruncateToolOutputThreshold() > 0
+                toolName === ShellTool.Name &&
+                this.config.getEnableToolOutputTruncation() &&
+                this.config.getTruncateToolOutputThreshold() > 0 &&
+                this.config.getTruncateToolOutputLines() > 0
               ) {
                 const originalContentLength = content.length;
                 const threshold = this.config.getTruncateToolOutputThreshold();
