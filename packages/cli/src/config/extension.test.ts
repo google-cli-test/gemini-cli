@@ -16,6 +16,7 @@ import {
   disableExtension,
   enableExtension,
   ExtensionUpdateStatus,
+  getWorkspaceExtensions,
   installExtension,
   loadExtension,
   loadExtensions,
@@ -201,6 +202,26 @@ describe('loadExtensions', () => {
     ).filter((e) => e.isActive);
     expect(activeExtensions).toHaveLength(1);
     expect(activeExtensions[0].name).toBe('ext2');
+  });
+
+  it('should not load workspace extensions when workspace is home directory', () => {
+    const extensionDir = path.join(userExtensionsDir, 'test-extension');
+    fs.mkdirSync(extensionDir, { recursive: true });
+    createExtension({
+      extensionsDir: userExtensionsDir,
+      name: 'test-extension',
+      version: '1.0.0',
+    });
+
+    const workspaceExtensions = getWorkspaceExtensions(tempHomeDir);
+    expect(workspaceExtensions).toHaveLength(0);
+
+    const extensions = loadExtensions(tempHomeDir);
+    expect(extensions).toHaveLength(1);
+    expect(extensions[0].config.name).toBe('test-extension');
+    expect(extensions[0].path).toBe(extensionDir);
+
+    expect(extensions[0].path).toContain(userExtensionsDir);
   });
 
   it('should hydrate variables', () => {
