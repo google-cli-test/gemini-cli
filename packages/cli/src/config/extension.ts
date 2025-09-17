@@ -89,8 +89,16 @@ export class ExtensionStorage {
 
 export function getWorkspaceExtensions(workspaceDir: string): Extension[] {
   // If the workspace dir is the user extensions dir, there are no workspace extensions.
-  if (path.resolve(workspaceDir) === path.resolve(os.homedir())) {
-    return [];
+  try {
+    const resolvedWorkspaceDir = fs.realpathSync(workspaceDir);
+    const resolvedHomeDir = fs.realpathSync(os.homedir());
+    if (resolvedWorkspaceDir === resolvedHomeDir) {
+      return [];
+    }
+  } catch (_e) {
+    if (path.resolve(workspaceDir) === path.resolve(os.homedir())) {
+      return [];
+    }
   }
   return loadExtensionsFromDir(workspaceDir);
 }
