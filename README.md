@@ -45,6 +45,7 @@ brew install gemini-cli
 
 - Node.js version 20 or higher
 - macOS, Linux, or Windows
+- For best compatibility, ensure npm is up to date: `npm install -g npm@latest`
 
 ## Release Cadence and Tags
 
