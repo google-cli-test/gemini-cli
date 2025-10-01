@@ -11,6 +11,7 @@ import {
 } from '../../config/extension.js';
 import { type LoadedSettings, SettingScope } from '../../config/settings.js';
 import process from 'node:process';
+import * as os from 'node:os';
 
 export function useWorkspaceMigration(settings: LoadedSettings) {
   const [showWorkspaceMigrationDialog, setShowWorkspaceMigrationDialog] =
@@ -25,6 +26,11 @@ export function useWorkspaceMigration(settings: LoadedSettings) {
       return;
     }
     const cwd = process.cwd();
+    
+    if (cwd === os.homedir()) {
+      return;
+    }
+    
     const extensions = getWorkspaceExtensions(cwd);
     if (
       extensions.length > 0 &&
