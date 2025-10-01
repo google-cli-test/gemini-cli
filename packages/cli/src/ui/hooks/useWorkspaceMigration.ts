@@ -5,6 +5,8 @@
  */
 
 import { useState, useEffect } from 'react';
+import * as os from 'node:os';
+import * as path from 'node:path';
 import {
   type Extension,
   getWorkspaceExtensions,
@@ -25,6 +27,14 @@ export function useWorkspaceMigration(settings: LoadedSettings) {
       return;
     }
     const cwd = process.cwd();
+
+    // Skip migration dialog when running from home directory since
+    // ~/.gemini/extensions is the canonical location for user extensions
+    const homeDir = os.homedir();
+    if (path.resolve(cwd) === path.resolve(homeDir)) {
+      return;
+    }
+    
     const extensions = getWorkspaceExtensions(cwd);
     if (
       extensions.length > 0 &&
