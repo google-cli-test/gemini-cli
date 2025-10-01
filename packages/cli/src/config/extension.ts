@@ -88,6 +88,15 @@ export class ExtensionStorage {
 }
 
 export function getWorkspaceExtensions(workspaceDir: string): Extension[] {
+  // Check if workspace directory is the user's extensions directory
+  // to prevent loading user-level extensions as workspace extensions
+  const userExtensionsPath = path.resolve(os.homedir(), '.gemini', 'extensions');
+  
+  // If we're in the extensions directory itself, don't load workspace extensions
+  if (workspaceDir === userExtensionsPath) {
+    return [];
+  }
+  
   return loadExtensionsFromDir(workspaceDir);
 }
 
